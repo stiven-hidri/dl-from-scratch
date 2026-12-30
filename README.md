@@ -1,45 +1,18 @@
-# dl-from-scratch
+# micrograd, from scratch
 
-A personal collection of deep learning concepts implemented from scratch, for learning purposes. Each module is its own [uv workspace](https://docs.astral.sh/uv/concepts/projects/workspaces/) member with its own `pyproject.toml` and dependencies, sharing one lockfile and virtual environment at the repo root.
+A tiny autograd engine and a small neural net on top of it, in plain Python. I built it to see what `loss.backward()` really does.
 
-## Modules
+Inspired by [Karpathy's micrograd](https://github.com/karpathy/micrograd).
 
-### `micrograd`
+- `engine.py`: a `Value` holds a number, remembers how it was computed and sends the gradients back
+- `nn.py`: neurons, layers and an MLP made of `Value`s
 
-A tiny scalar-valued autograd engine and a small neural net library built on top of it, following the spirit of [Andrej Karpathy's micrograd](https://github.com/karpathy/micrograd). `Value` wraps a number and records the operations that produced it in a computation graph; `backward()` walks that graph in reverse topological order to compute gradients via backpropagation. `nn.py` builds `Neuron` / `Layer` / `MLP` on top of `Value`.
+The tests compare the gradients with PyTorch. That's how I found the bugs in my first version.
 
-### `makemore`
-
-Character-level language modeling from scratch, following [Karpathy's makemore](https://github.com/karpathy/makemore).
-
-More modules will be added here over time as new concepts are worked through.
-
-## Setup
-
-This project uses [uv](https://docs.astral.sh/uv/) for dependency management. Since this is a multi-member workspace, `--all-packages` is needed to install every module's dependencies, not just the root's:
+## Run it
 
 ```sh
-uv sync --all-packages
+pip install -r requirements.txt
+python demo.py     # trains a small MLP
+python -m pytest
 ```
-
-## Running
-
-```sh
-uv run micrograd
-uv run makemore
-```
-
-## Development
-
-```sh
-uv run ruff check .      # lint
-uv run ruff format .     # format
-uv run ty check          # type-check
-uv run pytest            # test
-```
-
-Tests cross-check `Value`'s and `MLP`'s forward/backward against `torch`'s autograd on the same computations, rather than asserting hardcoded numbers — this is what actually caught the sign/aliasing bugs found while building `micrograd`.
-
-## License
-
-MIT
